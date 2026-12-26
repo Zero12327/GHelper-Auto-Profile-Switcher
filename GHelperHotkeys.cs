@@ -27,6 +27,13 @@ namespace GHelperAutoProfileSwitcher
         private const ushort VK_F17 = 0x80;
         private const ushort VK_F18 = 0x81;
 
+        private static readonly ushort[] ModifierKeys =
+        {
+            VK_LCONTROL, VK_RCONTROL, VK_CONTROL,
+            VK_LSHIFT, VK_RSHIFT, VK_SHIFT,
+            VK_LMENU, VK_RMENU, VK_MENU
+        };
+
         [StructLayout(LayoutKind.Sequential)]
         private struct INPUT
         {
@@ -116,17 +123,34 @@ namespace GHelperAutoProfileSwitcher
             return sent == inputs.Length;
         }
 
+        public static bool HasPhysicalModifiersPressed()
+        {
+            foreach (ushort vk in ModifierKeys)
+            {
+                if ((GetAsyncKeyState(vk) & 0x8000) != 0)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static async Task WaitForModifiersReleaseAsync(int maxWaitMs = 800)
+        {
+            int waited = 0;
+            const int pollStepMs = 50;
+
+            while (waited < maxWaitMs && HasPhysicalModifiersPressed())
+            {
+                await Task.Delay(pollStepMs);
+                waited += pollStepMs;
+            }
+        }
+
         public static void ClearPhysicalModifiers()
         {
-            ushort[] modifiers =
-            {
-                VK_LCONTROL, VK_RCONTROL, VK_CONTROL,
-                VK_LSHIFT, VK_RSHIFT, VK_SHIFT,
-                VK_LMENU, VK_RMENU, VK_MENU
-            };
-
             var releaseInputs = new List<INPUT>();
-            foreach (ushort vk in modifiers)
+            foreach (ushort vk in ModifierKeys)
             {
                 if ((GetAsyncKeyState(vk) & 0x8000) != 0)
                 {
@@ -150,6 +174,8 @@ namespace GHelperAutoProfileSwitcher
                 _ => VK_F17
             };
 
+            // Give the user a short window to release held modifiers (e.g. crouch/sprint) before clearing
+            await WaitForModifiersReleaseAsync(800);
             ClearPhysicalModifiers();
 
             bool downOk = SendKeyInputs(

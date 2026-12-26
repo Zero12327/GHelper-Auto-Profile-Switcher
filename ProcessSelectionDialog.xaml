@@ -1,18 +1,71 @@
 <Window x:Class="GHelperAutoProfileSwitcher.ProcessSelectionDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Select Process" Height="300" Width="400" WindowStartupLocation="CenterOwner">
-    <Grid Margin="10">
+        Title="Add Application Profile"
+        Height="450"
+        Width="480"
+        MinHeight="380"
+        MinWidth="420"
+        WindowStartupLocation="CenterOwner"
+        Icon="icon.ico">
+    <Grid Margin="12">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        
-        <ListBox Name="ProcessListBox" Grid.Row="0" Margin="0,0,0,10" MouseDoubleClick="ProcessListBox_MouseDoubleClick" />
-        
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="OK" Width="60" Margin="0,0,10,0" Click="Ok_Click" />
-            <Button Content="Cancel" Width="60" Click="Cancel_Click" />
+
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Search:" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBox Grid.Column="1" Name="SearchTextBox" Height="24" VerticalContentAlignment="Center"
+                     TextChanged="SearchTextBox_TextChanged" />
+            <Button Grid.Column="2" Content="Refresh" Width="68" Height="24" Margin="8,0,0,0" Click="Refresh_Click" />
+        </Grid>
+
+        <CheckBox Grid.Row="1" Name="ShowBackgroundCheckBox"
+                  Content="Include background processes (without a window title)"
+                  Margin="0,0,0,8"
+                  Checked="ShowBackgroundCheckBox_Changed"
+                  Unchecked="ShowBackgroundCheckBox_Changed" />
+
+        <ListBox Name="ProcessListBox"
+                 Grid.Row="2"
+                 Margin="0,0,0,10"
+                 SelectionChanged="ProcessListBox_SelectionChanged"
+                 MouseDoubleClick="ProcessListBox_MouseDoubleClick" />
+
+        <Grid Grid.Row="3" Margin="0,0,0,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Process Name:" VerticalAlignment="Center" Margin="0,0,8,6" />
+            <TextBox Grid.Row="0" Grid.Column="1" Name="ManualProcessTextBox" Height="24" Margin="0,0,0,6"
+                     VerticalContentAlignment="Center" ToolTip="Enter a process name (with or without .exe) or browse an executable" />
+            <Button Grid.Row="0" Grid.Column="2" Content="Browse .exe..." Width="92" Height="24" Margin="8,0,0,6"
+                    Click="BrowseExe_Click" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Target Mode:" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox Grid.Row="1" Grid.Column="1" Name="ModeComboBox" Width="120" Height="24"
+                      HorizontalAlignment="Left" VerticalContentAlignment="Center" />
+        </Grid>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Add" Width="75" Height="28" Margin="0,0,8,0" IsDefault="True" Click="Ok_Click" />
+            <Button Content="Cancel" Width="75" Height="28" IsCancel="True" Click="Cancel_Click" />
         </StackPanel>
     </Grid>
 </Window>
